@@ -33,7 +33,7 @@ function search(){const box=$('#results');box.textContent='';
  for(const f of found){const a=el('article');a.append(el('b',f.d.title),el('small',[place(f.d,f.p),f.d.cat,f.d.date].filter(Boolean).join('، ')));
   const win=[];for(const[s,e]of f.hits){const x=Math.max(0,s-150),y=Math.min(f.text.length,e+200),l=win.at(-1);if(l&&x<=l[1])l[1]=Math.max(l[1],y);else win.push([x,y])}
   for(const[x,y]of win){const para=el('p');paint(para,f.text,f.hits,x,y);a.append(para)}
-  const b=el('button','عرض النص كاملاً');b.onclick=()=>{const h=el('div');paint(h,f.text,f.hits,0,f.text.length);$('#dbody').replaceChildren(el('b',f.d.title+'، '+place(f.d,f.p)),h);$('#dlg').showModal()};a.append(b);box.append(a)}}
+  const b=el('button','عرض النص كاملاً');b.onclick=()=>{const h=el('div');paint(h,f.text,f.hits,0,f.text.length);$('#dbody').replaceChildren(el('b',f.d.title+'، '+place(f.d,f.p)),h);$('#dlg').showModal()};a.append(b);if(f.d.paged&&f.d.file){const v=el('button','صورة الصفحة الأصلية','main');v.onclick=()=>showPage(f.d,f.p);a.append(v)}box.append(a)}}
 const d0=()=>'(كل النتائج معروضة، الأحدث تاريخاً أولاً)';
 const place=(d,p)=>d.paged?'صفحة '+(p+1):'المستند كاملاً';
 function paint(node,t,hits,x,y){let at=x;for(const[s,e]of hits){if(e<=at||s>=y)continue;const from=Math.max(s,at);node.append(t.slice(at,from),el('mark',t.slice(from,Math.min(e,y))));at=Math.min(e,y)}node.append(t.slice(at,y))}
@@ -53,8 +53,26 @@ async function read(file){const ext=file.name.split('.').pop().toLowerCase();
 function list(){const box=$('#list');box.textContent='';
  for(const d of docs){const a=el('article');a.append(el('b',d.title),el('small',[d.cat,d.date,d.paged?d.pages.length+' صفحة':''].filter(Boolean).join('، ')));
   if(d.empty)a.append(el('p',d.empty===d.pages.length?'لم أستطع قراءة أي نص من هذا الملف (غالباً مصوّر).':`${d.empty} صفحة بلا نص مقروء.`,'warn'));
+  if(d.file&&d.paged){const r=el('button',d.ocr?'أعيد قراءته ضوئياً ✓':'تحسين القراءة (ضوئياً)');r.onclick=()=>ocr(d,r);a.append(r,' ')}
   if(d.file){const o=el('button','فتح الأصل');o.onclick=()=>{const l=el('a');l.href=URL.createObjectURL(d.file);l.download=d.name;l.click()};a.append(o,' ')}
   const x=el('button','حذف');x.onclick=async()=>{if(!confirm(`حذف «${d.title}» من المكتبة؟`))return;await req(store('docs','readwrite').delete(d.id));await load();toast('تم الحذف')};a.append(x);box.append(a)}}
+const openPdf=async f=>pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+async function draw(pdf,n,scale){const page=await pdf.getPage(n),vp=page.getViewport({scale}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+ await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c}
+async function showPage(d,p){try{toast('جارٍ عرض الصفحة');const c=await draw(await openPdf(d.file),p+1,2);c.style.width='100%';$('#dbody').replaceChildren(el('b',d.title+'، صفحة '+(p+1)),c);$('#dlg').showModal()}catch(e){alert('تعذر عرض الصفحة: '+e.message)}}
+let busy=false;
+async function ocr(d,btn){if(busy)return alert('انتظر حتى تنتهي القراءة الحالية.');
+ if(!confirm('القراءة الضوئية قد تأخذ عدة دقائق (الأفضل على الكمبيوتر). أبقِ الصفحة مفتوحة. متابعة؟'))return;
+ busy=true;btn.disabled=true;let w;const url=x=>new URL(x,location.href).href;
+ try{btn.textContent='جارٍ التجهيز…';
+  if(!window.Tesseract)await new Promise((ok,no)=>{const t=el('script');t.src='ocr/tesseract.min.js';t.onload=ok;t.onerror=()=>no(Error('تعذر تحميل أداة القراءة، تأكد من مجلد ocr'));document.head.append(t)});
+  w=await Tesseract.createWorker('ara',1,{workerPath:url('ocr/worker.min.js'),corePath:url('ocr'),langPath:url('ocr')});
+  const pdf=await openPdf(d.file),pages=[];
+  for(let i=1;i<=pdf.numPages;i++){btn.textContent=`قراءة صفحة ${i} من ${pdf.numPages}`;const c=await draw(pdf,i,2.5);pages.push((await w.recognize(c)).data.text);c.width=0}
+  Object.assign(d,{pages,ocr:true,empty:pages.filter(t=>t.trim().length<20).length});
+  await req(store('docs','readwrite').put(d));toast('تم تحسين القراءة');await load()}
+ catch(e){alert('تعذرت القراءة: '+(e.message||e));btn.disabled=false;btn.textContent='تحسين القراءة (ضوئياً)'}
+ finally{busy=false;w?.terminate()}}
 async function load(){docs=await req(store('docs').getAll());list();search()}
 
 $('#add').onsubmit=async e=>{e.preventDefault();for(const f of $('#file').files){try{toast('جارٍ قراءة '+f.name);const r=await read(f);
