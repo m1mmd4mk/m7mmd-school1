@@ -41,3 +41,7 @@ nav button{padding:8px 2px;font-size:14px}
 #sheet .sg:only-child{grid-column:2}
 @media print{@page{size:A4;margin:12mm}html,body{margin:0;padding:0;background:#fff}body>*{display:none!important}
 #sheet{display:block!important;visibility:visible;position:relative;margin:0 auto;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#sheet.show{visibility:visible;z-index:30;left:0;right:0;margin:auto;top:8px}
+#pv{position:fixed;inset:0;z-index:20;background:#1c2b31ee;display:flex;align-items:flex-end;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#pv button{flex:1}#pv .main{flex:2}
+@media print{#sheet.show{zoom:1!important;top:auto}}

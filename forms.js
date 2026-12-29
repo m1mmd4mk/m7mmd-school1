@@ -7,7 +7,10 @@ async function page(date,titleText,parts){
  await loaded;await Promise.all(['400','700'].map(w=>document.fonts.load(w+' 12pt Cairo','اب')));await document.fonts.ready;
  const max=s.clientHeight-2*parseFloat(getComputedStyle(s).paddingTop);let k=1;
  while(fit.offsetHeight*k>max&&k>.08){k*=.95;fit.style.width=100/k+'%';fit.style.transform=`scale(${k})`}
- fit.style.minHeight=max/k+'px';window.print()}
+ fit.style.minHeight=max/k+'px';preview(s)}
+function preview(s){$('#pv')?.remove();const bar=el('div'),go=el('button','طباعة الآن','main'),no=el('button','إغلاق');bar.id='pv';
+ go.onclick=()=>window.print();no.onclick=()=>{bar.remove();s.remove()};bar.append(go,no);document.body.append(bar);if($('#dlg').open)$('#dlg').close();
+ s.classList.add('show');s.style.zoom=Math.min(1,(innerWidth-16)/s.offsetWidth)}
 const sign=(...list)=>{const d=el('div','','signs');for(const[role,name]of list){const b=el('div','','sg');b.append(el('b',role),el('span','الاسم: '+(name||'............................')),el('span','التوقيع: ........................'));d.append(b)}return d};
 print1=r=>page(r.date,title(r.step),[el('div',r.text,'body'),r.step==6?sign(['مدير المدرسة',cfg.boss]):sign(['الموظف',r.teacher],['مدير المدرسة',cfg.boss])]);
 printMeet=m=>{const info=el('div','','info'),d=new Date(m.date+'T12:00');
