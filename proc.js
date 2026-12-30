@@ -8,7 +8,8 @@ const STEPS=[['تنبيه شفوي','تم تنبيه الموظف شفوياً �
 const title=i=>i==6?'خطاب رفع':STEPS[i][0]+' لموظف';
 let pdb,recs=[],cfg={school:'',region:'القصيم',boss:'',year:'1448',texts:[]};
 const ps=(n,m='readonly')=>pdb.transaction(n,m).objectStore(n);
-const hijri=iso=>{const p=Object.fromEntries(new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(iso+'T12:00')).map(x=>[x.type,x.value]));return`${p.day} / ${p.month} / ${p.year} هـ`};
+const arNum=v=>parseInt(v,10).toLocaleString('ar-SA',{useGrouping:false});
+const hijri=iso=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(iso+'T12:00')).map(x=>[x.type,x.value]));return`${arNum(p.day)} / ${arNum(p.month)} / ${arNum(p.year)} هـ`};
 const P=id=>$('#p_'+id);
 $('#proc').innerHTML=`<details><summary>بيانات المدرسة (تعبأ مرة واحدة)</summary><label>اسم المدرسة<input id="p_school"></label><label>المنطقة<input id="p_region"></label><label>اسم المدير<input id="p_boss"></label><label>العام الدراسي (يبدأ العد من جديد عند تغييره)<input id="p_year"></label><button id="p_save">حفظ</button> <button id="p_exp">نسخة احتياطية للإجراءات</button><label>استعادتها<input type="file" id="p_imp" accept=".json"></label></details>
 <label>اسم الموظف<input id="p_name" list="p_names" autocomplete="off"></label><datalist id="p_names"></datalist><p id="p_next"></p>

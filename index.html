@@ -3,15 +3,15 @@
 <title>مكتبة اللوائح</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#17495c"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><h1>مكتبة اللوائح</h1><nav><button data-v="search" class="on">البحث</button><button data-v="proc">الإجراءات</button><button data-v="meet">المحاضر</button><button data-v="tam">التعاميم</button><button data-v="docs">الملفات</button><button data-v="set">الإعدادات</button></nav></header>
+<header><h1>مكتبة اللوائح</h1><nav><button data-v="search" class="on">البحث</button><button data-v="proc">الإجراءات</button><button data-v="forms">النماذج</button><button data-v="docs">الملفات</button><button data-v="set">الإعدادات</button></nav></header>
 <main>
 <section id="search"><input id="q" type="search" placeholder="اكتب سؤالك أو كلمات البحث">
 <label class="row"><input type="checkbox" id="any"> اعرض المواضع التي فيها أي كلمة</label><div id="results"></div></section>
-<section id="proc" hidden></section><section id="meet" hidden></section><section id="tam" hidden></section><section id="docs" hidden><form id="add"><label>الملف (PDF أو Word أو نصي)<input type="file" id="file" accept=".pdf,.docx,.txt" multiple required></label>
+<section id="proc" hidden></section><section id="forms" hidden><label>اختر النموذج<select id="f_kind"><option value="meet">اجتماع مع موظف</option><option value="tam">تعميم داخلي</option><option value="inc">محضر واقعة</option></select></label><div id="meet"></div><div id="tam" hidden></div><div id="inc" hidden></div></section><section id="docs" hidden><form id="add"><label>الملف (PDF أو Word أو نصي)<input type="file" id="file" accept=".pdf,.docx,.txt" multiple required></label>
 <label>التصنيف<input id="cat" placeholder="مثال: السلوك والمواظبة"></label><label>تاريخ التعميم<input type="date" id="date"></label>
 <button class="main">إضافة إلى المكتبة</button></form><div id="list"></div></section>
 <section id="set" hidden><h2>المرادفات</h2><p>كل سطر مجموعة كلمات بمعنى واحد، مفصولة بفاصلة.</p><textarea id="syn" rows="7"></textarea><button class="main" id="saveSyn">حفظ المرادفات</button>
 <h2>النسخة الاحتياطية</h2><p>تحفظ نصوص اللوائح والمرادفات. احتفظ بملفاتك الأصلية.</p><button id="exp">تصدير نسخة</button><label>استعادة نسخة<input type="file" id="imp" accept=".json"></label></section>
 </main><div id="toast" role="status"></div>
 <dialog id="dlg"><div id="dbody"></div><button id="close">إغلاق</button></dialog>
-<script src="lib/pdf.min.js"></script><script src="lib/mammoth.browser.min.js"></script><script src="app.js"></script><script src="proc.js"></script><script src="tam.js"></script><script src="meet.js"></script><script src="forms.js"></script></body></html>
+<script src="lib/pdf.min.js"></script><script src="lib/mammoth.browser.min.js"></script><script src="app.js"></script><script src="proc.js"></script><script src="tam.js"></script><script src="meet.js"></script><script src="html2canvas.min.js"></script><script src="jspdf.umd.min.js"></script><script src="forms.js"></script><script src="extra.js"></script></body></html>

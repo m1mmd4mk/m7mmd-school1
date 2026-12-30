@@ -26,7 +26,7 @@ nav button{padding:8px 2px;font-size:14px}
 #sheet{position:fixed;top:0;right:0;visibility:hidden;width:180mm;height:255mm;padding:6mm;border:1.2pt solid #17495c;border-radius:3mm;overflow:hidden;background:#fff;color:#142a30;font:12pt/1.7 Cairo,sans-serif;overflow-wrap:anywhere}
 #sheet .fit{display:flex;flex-direction:column;gap:5mm;transform-origin:top right}
 #sheet .fh{display:flex;justify-content:space-between;align-items:center;text-align:center;white-space:pre-line;font-size:10pt;font-weight:700;border-bottom:2.5pt solid #0f8f8c;padding-bottom:3mm}
-#sheet .fh img{width:40mm}
+#sheet .fh img{width:54mm}
 #sheet h3{margin:0;text-align:center;font-size:16pt;color:#17495c;background:#e8f2f2;border-radius:2mm;padding:1.5mm}
 #sheet h4{margin:0 0 1mm;color:#17495c;border-right:3pt solid #0f8f8c;padding-right:3mm}
 #sheet .body{white-space:pre-wrap;font-size:13pt;line-height:2}
@@ -45,3 +45,5 @@ nav button{padding:8px 2px;font-size:14px}
 #pv{position:fixed;inset:0;z-index:20;background:#1c2b31ee;display:flex;align-items:flex-end;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 #pv button{flex:1}#pv .main{flex:2}
 @media print{#sheet.show{zoom:1!important;top:auto}}
+#sheet .who{font-weight:700;font-size:13pt}#sheet .boss{font-weight:700;text-align:left}#sheet .li{line-height:2.2;padding-right:5mm}.emp{margin:8px 0;background:#fff;border-radius:8px;padding:8px}summary{cursor:pointer;font-weight:700}
+#p_next{min-height:3.6em;margin:0}
