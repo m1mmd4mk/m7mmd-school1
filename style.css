@@ -47,3 +47,4 @@ nav button{padding:8px 2px;font-size:14px}
 @media print{#sheet.show{zoom:1!important;top:auto}}
 #sheet .who{font-weight:700;font-size:13pt}#sheet .boss{font-weight:700;text-align:left}#sheet .li{line-height:2.2;padding-right:5mm}.emp{margin:8px 0;background:#fff;border-radius:8px;padding:8px}summary{cursor:pointer;font-weight:700}
 #p_next{min-height:3.6em;margin:0}
+.ai{background:#e8f2f2;border-radius:8px;padding:8px 10px;margin:10px 0}button:disabled{opacity:.5}
