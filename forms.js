@@ -15,7 +15,7 @@ function preview(s){$('#pv')?.remove();const bar=el('div'),go=el('button','جا�
   const save=async()=>{if(share){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')alert('تعذرت المشاركة: '+e.message)}}else{const a=el('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}};
   go.disabled=false;go.textContent='تصدير PDF';go.onclick=save;if(autoPdf&&!share)save()}).catch(e=>{go.textContent='تعذر تجهيز PDF';alert(e.message)})}
 async function makePdf(s){const c=await html2canvas(s,{scale:2.5,backgroundColor:'#fff',onclone:d=>{Object.assign(d.querySelector('#sheet').style,{zoom:1,position:'absolute',top:0,left:0,right:'auto',margin:0})}});
- const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',15,21,180,255);
+ const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',10,9,190,278);
  return new File([pdf.output('blob')],`نموذج-${new Date().toLocaleDateString('en-CA')}.pdf`,{type:'application/pdf'})}
 const sign=(...list)=>{const d=el('div','','signs');for(const[role,name]of list){const b=el('div','','sg');b.append(el('b',role),el('span','الاسم: '+(name||'............................')),el('span','التوقيع: ........................'));d.append(b)}return d};
 print1=r=>page(r.date,title(r.step),[...(r.step===0?[el('div','اسم الموظف: '+r.teacher,'who')]:[]),el('div',r.text,'body'),r.step==6||r.step===0?sign(['مدير المدرسة',cfg.boss]):sign(['الموظف',r.teacher],['مدير المدرسة',cfg.boss])]);

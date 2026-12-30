@@ -13,14 +13,13 @@ actions(P('only'),()=>{const teacher=P('name').value.trim();return need(teacher&
 actions(M('go'),()=>{const name=M('name').value.trim();return need(name&&M('date').value,'اكتب اسم الموظف والتاريخ.')&&[{name,date:M('date').value,time:M('time').value,a:M('a').checked,b:M('b').checked,top:lines(M('top').value),rec:lines(M('rec').value)},printMeet]});
 actions(T('go'),()=>{const names=window.staffNames().filter(n=>picked.has(n));return need(names.length&&T('text').value.trim()&&T('date').value,'اكتب النص والتاريخ واختر موظفين.')&&[{title:T('title').value,text:T('text').value,date:T('date').value,names},printCirc]});
 /* محضر الواقعة */
-let incs=[];const F=[['type','نوع الواقعة'],['place','مكانها'],['who','أطراف الواقعة',2],['wit','الشهود',2],['desc','وصف الواقعة',5],['act','الإجراء المتخذ',3],['rec','التوصيات',3]];
-$('#inc').innerHTML=`<label>التاريخ<input type="date" id="i_date"></label><label>الساعة<input type="time" id="i_time"></label>${F.map(([k,t,r])=>`<label>${t}${r?`<textarea id="i_${k}" rows="${r}"></textarea>`:`<input id="i_${k}"${k==='type'?' list="i_types"':''}>`}</label>`).join('')}<datalist id="i_types"><option>شجار بين طلاب<option>ضرب معلم لطالب<option>إصابة طالب<option>إتلاف ممتلكات</datalist><button id="i_go" class="main">حفظ</button><h2>الوقائع المسجلة</h2><div id="i_log"></div>`;
+let incs=[];
+$('#inc').innerHTML=`<label>التاريخ<input type="date" id="i_date"></label><label>نص المحضر<textarea id="i_text" rows="12" placeholder="اكتب الواقعة كاملة"></textarea></label><button id="i_go" class="main">حفظ</button><h2>الوقائع المسجلة</h2><div id="i_log"></div>`;
 const I=k=>$('#i_'+k);I('date').value=today();
-const readInc=()=>{const o={date:I('date').value,time:I('time').value};F.forEach(([k])=>o[k]=I(k).value.trim());return need(o.date&&o.type&&o.desc,'اكتب التاريخ ونوع الواقعة ووصفها.')&&o};
-const printInc=o=>{const info=el('div','','info');for(const[k,v]of[['اليوم',new Date(o.date+'T12:00').toLocaleDateString('ar-SA',{weekday:'long'})],['التاريخ',hijri(o.date)],['الساعة',o.time||'..........'],['نوع الواقعة',o.type],['المكان',o.place||'..........']]){const x=el('div');x.append(el('b',k),el('span',v));info.append(x)}
- const parts=F.slice(2).map(([k,t])=>{const w=el('div');w.append(el('h4',t),el('div',o[k]||('.'.repeat(90)),'body'));return w});
- return page(o.date,'محضر واقعة',[info,...parts,sign(['وكيل شؤون الطلاب'],['الموجه الطلابي'],['مدير المدرسة',cfg.boss])])};
-function drawInc(){I('log').replaceChildren(...[...incs].reverse().map(o=>{const a=el('article');a.append(el('b',o.type),el('small',hijri(o.date)));const v=el('button','معاينة'),x=el('button','حذف');v.onclick=()=>{autoPdf=false;printInc(o)};
+const body=o=>o.text||[o.type,o.place,o.who,o.wit,o.desc,o.act,o.rec].filter(Boolean).join('\n');
+const readInc=()=>{const o={date:I('date').value,text:I('text').value.trim()};return need(o.date&&o.text,'اكتب التاريخ ونص المحضر.')&&o};
+const printInc=o=>page(o.date,'محضر واقعة',[el('div',body(o),'body'),sign(['وكيل شؤون الطلاب'],['الموجه الطلابي'],['مدير المدرسة',cfg.boss])]);
+function drawInc(){I('log').replaceChildren(...[...incs].reverse().map(o=>{const a=el('article');a.append(el('b',body(o).slice(0,60)),el('small',hijri(o.date)));const v=el('button','معاينة'),x=el('button','حذف');v.onclick=()=>{autoPdf=false;printInc(o)};
  x.onclick=async()=>{if(!confirm('حذف هذا المحضر؟'))return;incs=incs.filter(y=>y.id!==o.id);await put(incs,'incs');drawInc();toast('تم الحذف')};a.append(v,' ',x);return a}))}
 I('go').onclick=async()=>{const o=readInc();if(!o)return;incs.push({...o,id:crypto.randomUUID()});await put(incs,'incs');drawInc();toast('تم الحفظ')};
 actions(I('go'),()=>{const o=readInc();return o&&[o,printInc]});
