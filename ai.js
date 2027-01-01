@@ -14,7 +14,7 @@ $('#ai_kind').onchange=showStyle;
 $('#ai_save').onclick=async()=>{const k=$('#ai_kind').value;ai.model=$('#ai_model').value;ai.style[k]=$('#ai_style').value;ai.ex[k]=$('#ai_ex').value;
  try{localStorage.apiKey=$('#ai_key').value.trim();localStorage.gKey=$('#ai_gkey').value.trim()}catch{}await saveAi();toast('تم الحفظ')};
 
-function mask(text){const names=[...new Set([...window.staffNames(),...recs.map(r=>r.teacher)])].filter(Boolean).sort((a,b)=>b.length-a.length),used=[];
+function mask(text){const names=[...new Set([...window.staffNames(),...recs.map(r=>r.teacher),P('name').value.trim()])].filter(Boolean).sort((a,b)=>b.length-a.length),used=[];
  for(const n of names)if(text.includes(n)){text=text.replaceAll(n,`[موظف${used.length+1}]`);used.push(n)}
  return{text,back:t=>used.reduce((s,n,i)=>s.replaceAll(`[موظف${i+1}]`,n),t)}}
 async function google(key,system,user){
@@ -36,13 +36,13 @@ async function ask(kind,prompt){const g=isG(),key=getKey(g?'gKey':'apiKey');if(!
  if(data.stop_reason==='refusal')throw Error('لم يقبل النموذج هذا الطلب، جرّب صياغة أخرى.');
  return m.back(data.content.filter(c=>c.type==='text').map(c=>c.text).join('')).trim()}
 
-function panel(before,kind,get,set,format=''){const d=el('div','','ai');d.innerHTML=`<label>وش تبي؟<textarea rows="2" placeholder="مثال: تعميم عن الالتزام بالإشراف. أو: اختصره"></textarea></label>`;
+function panel(before,kind,get,set,format='',ctx=()=>''){const d=el('div','','ai');d.innerHTML=`<label>وش تبي؟<textarea rows="2" placeholder="مثال: تعميم عن الالتزام بالإشراف. أو: اختصره"></textarea></label>`;
  const ta=d.querySelector('textarea'),out=el('div');
  const btn=(t,f,c)=>{const b=el('button',t,c);b.onclick=f;d.append(b,' ');return b};
  const run=async(count,edit)=>{const want=ta.value.trim();if(!want)return alert('اكتب وش تبي أولاً.');if(edit&&!get().trim())return alert('لا يوجد نص لتعديله.');
   if(isG()&&(kind==='mah'||kind==='proc')&&!confirm('الباقة المجانية من Google قد تستخدم النصوص لتحسين خدماتها. لا ترسل أسماء طلاب أو وقائع حساسة. متابعة؟'))return;
   const bs=d.querySelectorAll('button');bs.forEach(b=>b.disabled=true);toast('جارٍ التوليد…');
-  try{const q=`النوع: ${KINDS[kind]}.\n${edit?`عدّل النص التالي حسب الطلب.\nالنص:\n${get()}\n`:''}الطلب: ${want}\n${format}\n${count>1?'اكتب 3 صيغ (مختصرة، رسمية مفصلة، لطيفة) وافصل بينها بسطر فيه ### فقط، دون عناوين.':'اكتب صيغة واحدة.'}`;
+  try{const q=`النوع: ${KINDS[kind]}.\n${edit?`عدّل النص التالي حسب الطلب.\nالنص:\n${get()}\n`:''}الطلب: ${want}\n${ctx()}\n${format}\n${count>1?'اكتب 3 صيغ (مختصرة، رسمية مفصلة، لطيفة) وافصل بينها بسطر فيه ### فقط، دون عناوين.':'اكتب صيغة واحدة.'}`;
    const texts=(await ask(kind,q)).split(/^\s*###\s*$/m).map(t=>t.trim()).filter(Boolean);
    out.replaceChildren(...texts.map(t=>{const a=el('article');a.append(el('p',t));const u=el('button','اختيار هذا','main');u.onclick=()=>{set(t);toast('تم وضع النص')};a.append(u);return a}))}
   catch(e){alert(e.message==='Failed to fetch'?'تأكد من الاتصال بالإنترنت.':e.message)}
@@ -52,7 +52,10 @@ function panel(before,kind,get,set,format=''){const d=el('div','','ai');d.innerH
  d.append(out);before.before(d)}
 const lab=x=>x.closest('label');
 $('#p_ai').remove();M('ai').remove();lab(M('sub')).remove();lab(M('paste')).hidden=true;
-panel(lab(P('text')),'proc',()=>P('text').value,t=>P('text').value=t);
+const history=()=>{const h=mine().filter(r=>r.step<+P('step').value).sort((a,b)=>a.step-b.step);
+ return`الإجراء المطلوب: ${STEPS[+P('step').value][0]}. المخالفة: ${P('v').value}.`+(h.length?'\nابنِ على الإجراءات السابقة لنفس الموظف، وأشر إليها بتواريخها، وتدرّج في اللهجة:\n'+h.map(r=>`- ${STEPS[r.step][0]} (${hijri(r.date)}): ${r.text}`).join('\n'):'')};
+panel(lab(P('text')),'proc',()=>P('text').value,t=>P('text').value=t,'',history);
+P('name').addEventListener('change',()=>{const h=mine().sort((a,b)=>b.step-a.step)[0];if(h?.violation){P('v').value=h.violation;fill()}});
 panel(lab(M('top')),'mah',()=>M('top').value||M('rec').value?`المحاور:\n${M('top').value}\nالتوصيات:\n${M('rec').value}`:'',t=>{M('paste').value=t;M('paste').oninput()},'التزم بهذا الشكل لكل صيغة: سطر "المحاور:" ثم 3 أسطر، ثم سطر "التوصيات:" ثم 3 أسطر.');
 panel(lab(T('text')),'tam',()=>T('text').value,t=>T('text').value=t);
 panel(lab(I('text')),'mah',()=>I('text').value,t=>I('text').value=t);

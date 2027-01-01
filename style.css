@@ -48,3 +48,8 @@ nav button{padding:8px 2px;font-size:14px}
 #sheet .who{font-weight:700;font-size:13pt}#sheet .boss{font-weight:700;text-align:left}#sheet .li{line-height:2.2;padding-right:5mm}.emp{margin:8px 0;background:#fff;border-radius:8px;padding:8px}summary{cursor:pointer;font-weight:700}
 #p_next{min-height:3.6em;margin:0}
 .ai{background:#e8f2f2;border-radius:8px;padding:8px 10px;margin:10px 0}button:disabled{opacity:.5}
+#sheet{display:flex;flex-direction:column;gap:3mm}#sheet .fitbox{flex:1;min-height:0;overflow:hidden}
+#sheet .sgn{max-height:15mm;max-width:45mm;align-self:center;object-fit:contain}.sgn{max-width:180px;max-height:80px;display:block}
+#sheet table.g2 th:first-child{width:8%}#sheet table.g2 th:nth-child(2){width:92%}#sheet table.g2 td:nth-child(2){text-align:right;padding:0 3mm}
+#sheet table.g3 th,#sheet table.g4 th{width:auto}#sheet table.g4 td{height:9mm}#sheet td .sgn{max-height:8mm;margin:auto}
+#pv button:not(.main){flex:0 0 auto}@media print{#sheet{display:flex!important}}

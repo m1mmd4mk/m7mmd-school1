@@ -1,7 +1,7 @@
 /* تبويب النماذج، محضر الواقعة، سجل الموظفين، المعاينة وتصدير PDF */
 $('[data-v=search]').remove();$('#search').hidden=true;$('[data-v=proc]').click();
 document.querySelectorAll('#set>h2,#set>p,#syn,#saveSyn').forEach(x=>x.hidden=true);
-$('#f_kind').onchange=()=>['meet','tam','inc','let'].forEach(i=>$('#'+i).hidden=i!==$('#f_kind').value);
+$('#f_kind').onchange=()=>['meet','tam','inc','let','par'].forEach(i=>$('#'+i).hidden=i!==$('#f_kind').value);
 const today=()=>new Date().toLocaleDateString('en-CA');
 const need=(ok,msg)=>{if(!cfg.school||!cfg.boss)return alert('عبّئ بيانات المدرسة أولاً من تبويب الإجراءات.'),false;if(!ok)return alert(msg),false;return true};
 let autoPdf=false;
